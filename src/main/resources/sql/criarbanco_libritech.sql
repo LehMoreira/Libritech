@@ -11,10 +11,10 @@ create table usuario(
 
 create table endereco(
 	id integer auto_increment primary key,
-    logradouro varchar (250),
-    bairro varchar (250),
-    cidade varchar (250),
-    uf char(2),
+    logradouro varchar (250) not null,
+    bairro varchar (250) not null,
+    cidade varchar (250) not null,
+    uf char(2) not null,
     id_usuario integer not null,
     foreign key (id_usuario) references usuario(id) on delete cascade
 );
@@ -152,8 +152,12 @@ BEGIN
 
     SET v_nova_data = DATE_ADD(v_data_prevista, INTERVAL 7 DAY);
 
-    SELECT COUNT(*) INTO v_conflito FROM reserva
-    WHERE id_livro = v_id_livro AND id_usuario <> v_id_usuario AND data_retirada_prevista <= v_nova_data;
+    SELECT COUNT(*) INTO v_conflito
+	FROM reserva
+	WHERE id_livro = v_id_livro
+	AND id_usuario <> v_id_usuario
+	AND status = 'RESERVADO'
+    AND data_retirada_prevista <= v_nova_data;
 
     IF v_conflito > 0 THEN
 
@@ -173,7 +177,6 @@ BEGIN
 END$$
 
 DELIMITER ;
-
 DELIMITER $$
 
 CREATE PROCEDURE sp_calcular_multa(
@@ -211,7 +214,6 @@ CREATE PROCEDURE sp_transacao_cadastro_completo(
     IN p_email VARCHAR(150),
     IN p_senha VARCHAR(250),
     IN p_tipo VARCHAR(25),
-
     IN p_logradouro VARCHAR(250),
     IN p_bairro VARCHAR(250),
     IN p_cidade VARCHAR(250),
@@ -220,6 +222,13 @@ CREATE PROCEDURE sp_transacao_cadastro_completo(
 BEGIN
 
     DECLARE v_id_usuario INT;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Erro ao cadastrar usuário e endereço';
+    END;
 
     START TRANSACTION;
 
@@ -236,7 +245,6 @@ BEGIN
 END$$
 
 DELIMITER ;
-
 DELIMITER $$
 
 CREATE TRIGGER trg_trava_horario_comercial
@@ -256,7 +264,6 @@ BEGIN
 END$$
 
 DELIMITER ;
-
 DELIMITER $$
 
 CREATE TRIGGER trg_auditoria_delecao
@@ -313,3 +320,5 @@ BEGIN
 END$$
 
 DELIMITER ;
+
+CREATE INDEX idx_livro_titulo ON livro(titulo);

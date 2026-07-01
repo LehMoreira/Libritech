@@ -128,17 +128,6 @@ public class MenuFuncionario {
 
             JOptionPane.showMessageDialog(null, "Empréstimo realizado.");
 
-        } catch (SQLException e) {
-
-            JOptionPane.showMessageDialog( null,
-                    """
-                    ERRO: Acesso Negado!
-
-                    Seu perfil de usuário
-                    não possui permissão para
-                    realizar registros no sistema.
-                    """);
-
         }catch (Exception e) {
 
             JOptionPane.showMessageDialog(null, e.getMessage());

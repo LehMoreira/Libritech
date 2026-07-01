@@ -33,7 +33,9 @@ INSERT INTO multas(id_emprestimo,valor,pago)
 VALUES
 (1, 20.00, 0),(2, 10.00, 1),(3, 15.00, 1);
 
-INSERT INTO reserva(id_usuario,id_livro,data_reserva)
+INSERT INTO reserva(id_usuario,id_livro,data_reserva,data_retirada_prevista,status)
 VALUES
-(2,1,'2026-07-30 09:00:00');
+(2,1,'2026-07-30 09:00:00','2026-06-18','RESERVADO');
+
+select * from log_auditoria;
 
